@@ -54,6 +54,10 @@ A standalone Git status (Git Graph) plugin for DSH: a **Git status drawer** dock
 - Zero third-party dependencies: zero React in the UI (the sidebar tab only borrows a mount shell from the host's `require('react')`; React is never bundled and no second instance is created), no build artifacts, zero npm packages in the Node half
 - The sidebar tab relies on the DSH 0.2 right-sidebar slot (`sidebarRightTabs`) — nothing extra to install; if the host does not provide React, the plugin falls back to the floating panel and remembers that choice
 
+> 🖥️ **Which side runs git?** The plugin invokes the system `git` on the side where the **DSH host process** runs, not inside the container/distro that holds the repo.
+> Typical case: a Windows DSH opening a repo inside WSL (`\\wsl.localhost\Ubuntu\home\…`) — `fetch` / `push` use the **Windows git + SSH setup** (`%USERPROFILE%\.ssh\known_hosts`, `%USERPROFILE%\.ssh\config`), which is independent of `~/.ssh` inside WSL.
+> Before fetching/pushing, make sure the **host side** holds the remote credentials: the key is registered on the hosting platform and `known_hosts` contains the host; otherwise you get `Host key verification failed` or `Permission denied (publickey)`, and the panel reports "host key verification failed". Switching the remote to HTTPS also removes the two-sided mismatch.
+
 ### Install the plugin
 
 **Option 1: install from npm (recommended, release)**
@@ -113,6 +117,7 @@ dsh plugin --profile web remove @wongzexu/dsh-git-status
 - **No "Git Status" card in the sidebar**: sidebar tabs need the right-sidebar slot from DSH ≥ 0.2; expand the right sidebar first (the guide card is in the list), then click "Git Status"; Desktop defaults to Sidebar, Web to Floating panel.
 - **Switching from Sidebar back to Floating**: Settings → Style Settings → Default position → Floating panel (in Sidebar mode the ⚙ settings entry sits in the panel header).
 - **"The current workspace is not a git repository"**: the current session's working directory is not a git repo; switch to a session in a repo directory.
+- **Fetch/push reports "host key verification failed" (older versions: "remote repository not found or unreachable")**: verify identity from the **host side** first (`ssh -T git@github.com` / `ssh -T git@gitee.com`). With a WSL repo and the Windows DSH, WSL and Windows each have their own keys and `known_hosts`, so the Windows side must be fixed (or point `IdentityFile` at the right key under `%USERPROFILE%\.ssh\config`); switching the remote to HTTPS is another way out.
 
 ## Architecture
 

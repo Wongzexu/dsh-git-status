@@ -115,6 +115,7 @@ const I18N = {
     gitPush: '推送到远程…',
     gitPushTitle: '推送分支 {branch}',
     gitPushRemote: '推送目标远程',
+    gitPushRemoteNone: '未选择',
     gitPushSetUpstream: '设置上游（首个远程）',
     gitPushMode: '推送模式',
     gitPushModeNormal: '普通',
@@ -470,6 +471,7 @@ const I18N = {
     gitPush: 'Push to remote…',
     gitPushTitle: 'Push branch {branch}',
     gitPushRemote: 'Push to remote',
+    gitPushRemoteNone: 'None selected',
     gitPushSetUpstream: 'Set upstream (first remote)',
     gitPushMode: 'Push mode',
     gitPushModeNormal: 'Normal',
@@ -1083,12 +1085,23 @@ module.exports = {
 /* toggle 按钮（Set Upstream / Include Untracked / Push Mode 互斥组）：on 高亮 accent */
 .dsc-git-toggle {
   border: 1px solid rgba(255,255,255,.14); border-radius: 6px; padding: 2px 8px;
+  min-width: 26px; /* 空文本兜底：内容宽为 0 时按钮会塌成小方块 */
   font-size: 11px; cursor: pointer; background: rgba(255,255,255,.05); color: inherit;
 }
 .dsc-git-toggle.on {
   border-color: var(--dsw-alias-text-accent, #4c9aff);
   color: var(--dsw-alias-text-accent, #4c9aff);
   background: rgba(76,154,255,.12);
+}
+/* 远程目标多选按钮：未选任何远程时也保留可读宽度（占位文案 + min-width），
+   多远程名称过长时省略，避免把对话框撑开 */
+.dsc-git-toggle.dsc-git-remote-pick {
+  min-width: 96px; max-width: 220px; text-align: left;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.dsc-git-toggle.dsc-git-remote-pick.empty {
+  color: var(--dsw-alias-label-tertiary, rgba(255,255,255,.45));
+  font-style: italic;
 }
 .dsc-git-opt-actions { display: flex; gap: 6px; margin-top: 8px; justify-content: flex-end; }
 /* 设置弹窗（头部 ⚙ 按钮 → 浮层卡片，同 push 框形态）：分区 + 用户信息行 +
@@ -4411,7 +4424,7 @@ module.exports = {
     gitPushRemoteLabel.textContent = t('gitPushRemote')
     const gitPushRemoteBtn = document.createElement('button')
     gitPushRemoteBtn.type = 'button'
-    gitPushRemoteBtn.className = 'dsc-git-toggle on'
+    gitPushRemoteBtn.className = 'dsc-git-toggle on dsc-git-remote-pick'
     gitPushRemoteRow.appendChild(gitPushRemoteLabel)
     gitPushRemoteRow.appendChild(gitPushRemoteBtn)
     const gitPushUpstreamRow = document.createElement('div')
@@ -4466,6 +4479,14 @@ module.exports = {
     let gitPushBranch = ''
     let gitPushRemotes = []
     let gitPushSession = ''
+    // 远程目标为空时按钮宽度会塌陷（textContent 为空 → 内容宽 0）：统一在这里
+    // 写占位文案 + 切 .empty 灰度样式 + 禁用提交，避免出现一个点不动的小方块。
+    const gitPushSyncRemoteBtn = () => {
+      const empty = gitPushRemotes.length === 0
+      gitPushRemoteBtn.textContent = empty ? t('gitPushRemoteNone') : gitPushRemotes.join(', ')
+      gitPushRemoteBtn.classList.toggle('empty', empty)
+      gitPushSubmit.disabled = empty
+    }
     // remote 选择记忆按 session 隔离：不同项目不能共享同名 remote 的选择。
     // session 不可用时只使用内存状态，不读写一个全局 fallback key。
     const gitPushRemotesKey = () => {
@@ -4505,7 +4526,7 @@ module.exports = {
       }
       if (gitPushRemotes.length === 0) return // 无远程不应触发（菜单项已按 remotes>0 显示）
       gitPushTitle.textContent = t('gitPushTitle', { branch: branchName })
-      gitPushRemoteBtn.textContent = gitPushRemotes.join(', ')
+      gitPushSyncRemoteBtn()
       gitPushUpstreamToggle.classList.add('on')
       for (const b of gitPushModeBtns) b.classList.toggle('on', b.dataset.mode === 'normal')
       // 上次推送成功后按钮被禁用（防重复提交）；再次打开必须重置，否则按钮永久失效
@@ -4528,7 +4549,7 @@ module.exports = {
               ? gitPushRemotes.filter((x) => x !== r)
               : [...gitPushRemotes, r]
             item.checked = gitPushRemotes.includes(r)
-            gitPushRemoteBtn.textContent = gitPushRemotes.join(', ')
+            gitPushSyncRemoteBtn()
             gitPushRemotesSave() // 切换即记忆
           },
         }
@@ -4539,6 +4560,7 @@ module.exports = {
       gitPushUpstreamToggle.classList.toggle('on')
     })
     const gitPushRun = async () => {
+      if (gitPushRemotes.length === 0) return // 未选远程：按钮已禁用，这里兜住键盘/程序化触发
       gitPushSubmit.disabled = true
       const session = currentSessionId()
       if (gitPushSession === '' || session === '' || gitPushSession !== session) {

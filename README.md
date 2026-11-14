@@ -98,6 +98,10 @@
 - 插件零第三方依赖：UI 零 React（侧边栏 tab 仅通过宿主 `__ModuleLoader__` 的 `require('react')` 借一个挂载壳，不打包 React、不引第二个实例）、无构建产物依赖、Node half 零 npm 包
 - 侧边栏 tab 依赖 DSH 0.2 的右侧栏 slot（`sidebarRightTabs`），无需额外安装；宿主不提供 React 时自动回退浮窗并记住该选择
 
+> 🖥️ **git 在哪一侧执行？** 插件在 **DSH 宿主进程所在的那一侧** 调用系统 `git`，而不是在仓库所在的容器/发行版里执行。
+> 典型例子：Windows 版 DSH 打开位于 WSL 的仓库（`\\wsl.localhost\Ubuntu\home\…`），`fetch` / `push` 用的是 **Windows 的 git + SSH 配置**（`%USERPROFILE%\.ssh\known_hosts`、`%USERPROFILE%\.ssh\config`），与 WSL 内的 `~/.ssh` 互不相通。
+> 所以拉取/推送前请确认**宿主侧**已有远程仓库凭据：密钥已在托管平台登记、`known_hosts` 含对应主机；否则会报 `Host key verification failed` 或 `Permission denied (publickey)`，面板显示「主机密钥校验失败」。想彻底绕开两侧配置差异，也可以把远程改用 HTTPS。
+
 ### 安装插件
 
 **方式一：npm 安装（推荐，发布版）**
@@ -163,6 +167,7 @@ dsh plugin --profile web remove @wongzexu/dsh-git-status
 - **侧边栏里找不到「Git 状态」**：侧边栏 tab 依赖 DSH ≥ 0.2 的右侧栏 slot；先展开右侧栏（guide 卡片在列表里），再点「Git 状态」；桌面端默认侧边栏，Web 端默认浮窗。
 - **想从侧边栏改回浮窗**：设置 → 风格设置 → 默认位置 → 浮窗（侧边栏模式的 ⚙ 设置入口在面板头部）。
 - **提示「当前工作区不是 git 仓库」**：当前会话的工作目录不是 git 仓库，切换到仓库目录所在会话。
+- **拉取/推送报「主机密钥校验失败」，或旧版本报「远程仓库不存在或不可达」**：先用**宿主侧**终端验证身份（`ssh -T git@github.com` / `ssh -T git@gitee.com`）。WSL 仓库 + Windows 版 DSH 时，WSL 与 Windows 各有一套密钥和 `known_hosts`，需要在 Windows 侧补齐（或在 `%USERPROFILE%\.ssh\config` 里为对应 Host 指定 `IdentityFile`）；只想连通也可把远程改为 HTTPS。
 
 ## 架构
 
