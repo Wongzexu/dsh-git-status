@@ -1093,10 +1093,12 @@ module.exports = {
   color: var(--dsw-alias-text-accent, #4c9aff);
   background: rgba(76,154,255,.12);
 }
-/* 远程目标多选按钮：未选任何远程时也保留可读宽度（占位文案 + min-width），
-   多远程名称过长时省略，避免把对话框撑开 */
+/* 远程目标多选按钮：未选任何远程时显示占位文案，按钮宽度由内容决定；
+   min-width 只做极端短文案的兜底（44px ≈ 最短可点区域），不再统一撑到 96px，
+   否则中文「未选择」/单个 origin 会左右各留一大块空白。长名/多远程仍靠
+   max-width + 省略号收口，避免把对话框撑开。 */
 .dsc-git-toggle.dsc-git-remote-pick {
-  min-width: 96px; max-width: 220px; text-align: left;
+  min-width: 44px; max-width: 220px; text-align: left;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .dsc-git-toggle.dsc-git-remote-pick.empty {
