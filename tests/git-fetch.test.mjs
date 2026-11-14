@@ -90,6 +90,24 @@ test('classifyFetchFailure: 兜底 internal', () => {
   assert.equal(classifyFetchFailure('fatal: unknown switch `q`').code, 'internal')
 })
 
+test('classifyFetchFailure: SSH 主机密钥类 → ssh-host-key（不再误判为 remote-unreachable）', () => {
+  const cases = [
+    'Host key verification failed.\nfatal: Could not read from remote repository.\nPlease make sure you have the correct access rights\nand the repository exists.',
+    '@@@ WARNING: REMOTE HOST IDENTIFICATION HAS CHANGED! @@@',
+    'No ED25519 host key is known for gitee.com and you have requested strict checking.',
+  ]
+  for (const stderr of cases) {
+    const result = classifyFetchFailure(stderr)
+    assert.equal(result.code, 'ssh-host-key', stderr)
+    assert.ok(result.message.length > 0)
+  }
+})
+
+test('classifyFetchFailure: HTTPS 仓库 404 → remote-unreachable（不再落 internal）', () => {
+  assert.equal(classifyFetchFailure("fatal: repository 'https://x.example/nope.git/' not found").code, 'remote-unreachable')
+  assert.equal(classifyFetchFailure('remote: Repository not found.').code, 'remote-unreachable')
+})
+
 // ---------- gitFetchAction：真实拉取（file:// 裸仓库往返） ----------
 
 test('gitFetchAction: remote 为空 → fetch --all 全量拉取', async (t) => {

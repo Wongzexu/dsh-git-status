@@ -96,6 +96,14 @@ test('classifyPushFailure: 网络/认证 → network-error；兜底 internal', (
   assert.equal(classifyPushFailure('fatal: unknown switch `q`').code, 'internal')
 })
 
+test('classifyPushFailure: SSH 主机密钥类 → ssh-host-key；HTTPS 404 → remote-unreachable', () => {
+  const hostKey = 'Host key verification failed.\nfatal: Could not read from remote repository.'
+  const result = classifyPushFailure(hostKey)
+  assert.equal(result.code, 'ssh-host-key')
+  assert.equal(result.message, 'Host key verification failed.')
+  assert.equal(classifyPushFailure("fatal: repository 'https://x.example/nope.git/' not found").code, 'remote-unreachable')
+})
+
 // ---------- 真实推送（file:// 裸仓库往返） ----------
 
 test('gitPushAction: 普通推送成功，set-upstream 写入 tracking 配置', async (t) => {
