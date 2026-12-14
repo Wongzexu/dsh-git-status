@@ -15,7 +15,7 @@
     "type": "git",
     "url": "git+https://github.com/Wongzexu/dsh-git-status.git"
   },
-  "version": "2.1.1",
+  "version": "2.2.0",
   "type": "module",
   "main": "lib/index.mjs",
   "exports": {
@@ -35,10 +35,10 @@
     }
   },
   "engines": {
-    "dsh": ">=0.2.0-rc.2 <0.3.0-0"
+    "dsh": ">=0.2.0-rc.2 <0.4.0-0"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh": ">=0.2.0-rc.2 <0.3.0-0"
+    "@deepseek-ai/dsh": ">=0.2.0-rc.2 <0.4.0-0"
   },
   "files": [
     "lib/",

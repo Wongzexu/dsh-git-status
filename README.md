@@ -93,7 +93,7 @@
 
 ### 环境要求
 
-- DSH（DeepSeek Harness）web 端已安装并运行（`dsh web`），且版本满足 `@deepseek-ai/dsh >=0.2.0-rc.2 <0.3.0-0`（peerDependencies 硬约束；v2 起仅适配 DSH 0.2，不再支持 0.1 / cordis）
+- DSH（DeepSeek Harness）web 端已安装并运行（`dsh web`），且版本满足 `@deepseek-ai/dsh >=0.2.0-rc.2 <0.4.0-0`（peerDependencies 硬约束；v2 起同时适配 DSH 0.2 与 0.3，不再支持 0.1 / cordis）
 - 已安装 `git` 命令行工具（插件通过系统 `git` 执行所有操作）
 - 插件零第三方依赖：UI 零 React（侧边栏 tab 仅通过宿主 `__ModuleLoader__` 的 `require('react')` 借一个挂载壳，不打包 React、不引第二个实例）、无构建产物依赖、Node half 零 npm 包
 - 侧边栏 tab 依赖 DSH 0.2 的右侧栏 slot（`sidebarRightTabs`），无需额外安装；宿主不提供 React 时自动回退浮窗并记住该选择
@@ -247,6 +247,7 @@ cherry-pick/revert 的 -x/-n/merge 主父 + 冲突标记、pull 的 --no-rebase/
 
 ## 更新记录
 
+- **v2.2.0**：支持 DSH 0.3（`engines.dsh` / peerDependencies 放宽为 `>=0.2.0-rc.2 <0.4.0-0`，同时保留 0.2 支持）；修复设置弹层在切换呈现位置 / 切换语言后残留在 body 上、以及侧边栏（docked）模式下设置弹层高度上限选择器失效的问题；新增 `tests/client-dispose.test.mjs` 回归测试
 - **v2.1.1**：修复提交详情 / 未提交改动详情里，中文等非 ASCII 文件名被 git `core.quotepath` 输出成 `"docs/\344\270\255..."` 八进制转义、页面只剩数字的问题（服务端关闭 quotepath，并按 UTF-8 字节还原特殊字符路径；切换/合并被挡文件提示同步修复）
 - **v2.1.0**：新增桌面端**右侧栏 tab**（与 Files / Terminal 同级）与「设置 → 风格设置 → 默认位置」（桌面端默认侧边栏、Web 默认浮窗，localStorage 持久化）；侧边栏模式支持主题跟随、语言切换重挂载、后台会话暂停轮询/SSE、首次进入迁移提示；宿主无 React 时自动回退浮窗并落盘；「零 React」表述修正为「零 React UI + 宿主 React 挂载壳」
 - **v2.0.0**：适配 DSH 0.2（`@deepseek-ai/dsh` peerDependencies 硬约束、`currentSessionId()` 契约修正）

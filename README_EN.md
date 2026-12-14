@@ -49,7 +49,7 @@ A standalone Git status (Git Graph) plugin for DSH: a **Git status drawer** dock
 
 ### Requirements
 
-- DSH (DeepSeek Harness) web installed and running (`dsh web`), with version `@deepseek-ai/dsh >=0.2.0-rc.2 <0.3.0-0` (hard peerDependencies constraint; v2 targets DSH 0.2 only and no longer supports 0.1 / cordis)
+- DSH (DeepSeek Harness) web installed and running (`dsh web`), with version `@deepseek-ai/dsh >=0.2.0-rc.2 <0.4.0-0` (hard peerDependencies constraint; v2 supports both DSH 0.2 and 0.3 and no longer supports 0.1 / cordis)
 - `git` CLI installed (the plugin runs all operations through the system `git`)
 - Zero third-party dependencies: zero React in the UI (the sidebar tab only borrows a mount shell from the host's `require('react')`; React is never bundled and no second instance is created), no build artifacts, zero npm packages in the Node half
 - The sidebar tab relies on the DSH 0.2 right-sidebar slot (`sidebarRightTabs`) — nothing extra to install; if the host does not provide React, the plugin falls back to the floating panel and remembers that choice
@@ -174,6 +174,7 @@ After rebuilding the client, **refresh the browser page** to see changes (no web
 
 ## Changelog
 
+- **v2.2.0**: DSH 0.3 support (`engines.dsh` / peerDependencies widened to `>=0.2.0-rc.2 <0.4.0-0` while keeping 0.2); fixed the settings popover leaking into `body` after switching the display position or language, and the docked settings-popover height rule that never matched; added `tests/client-dispose.test.mjs` regression coverage
 - **v2.1.1**: fixed non-ASCII (e.g. Chinese) changed-file names showing only octal escape digits in the commit / uncommitted detail view — git's `core.quotepath` is now disabled in the Node half and quoted special-character paths are decoded as UTF-8 bytes; blocked-file hints on switch/merge are fixed too
 - **v2.1.0**: added the Desktop **right-sidebar tab** (alongside Files / Terminal) and **Settings → Style Settings → Default position** (Desktop defaults to Sidebar, Web to Floating panel; persisted in localStorage); Sidebar mode follows the theme, re-mounts on language switch, pauses polling/SSE for background sessions, shows a one-time migration hint on first entry; falls back to the floating panel (and persists that choice) when the host provides no React; the "zero React" wording is corrected to "zero React UI + host React mount shell"
 - **v2.0.0**: DSH 0.2 adaptation (hard `@deepseek-ai/dsh` peerDependencies range, `currentSessionId()` contract fix)
